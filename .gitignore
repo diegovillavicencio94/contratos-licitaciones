@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.env
+.DS_Store
+data/vectordb/
+data/processed/datos_extraidos.json
+data/logs/*.db

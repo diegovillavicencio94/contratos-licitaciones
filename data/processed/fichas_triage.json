@@ -1,0 +1,100 @@
+[
+  {
+    "comunidad_autonoma": "Desconocida",
+    "anio_fiscal": 0,
+    "tipo_documento": "desconocido",
+    "confianza_clasificacion": 0.0,
+    "patrones_cabecera": [],
+    "fuente": "data/raw/andalucia.pdf",
+    "estructura": {
+      "total_paginas": 482,
+      "paginas_con_texto": 479,
+      "paginas_sin_texto": 3,
+      "paginas_sin_texto_nums": [
+        1,
+        3,
+        482
+      ],
+      "total_tablas": 334,
+      "paginas_con_tablas": 152,
+      "ratio_tablas": 0.32,
+      "complejidad_estimada": "mixto",
+      "primeras_paginas_con_texto": [
+        {
+          "numero": 2,
+          "texto": "Edita:\n© Consejería de Economía, Hacienda, Fondos Europeos y Diálogo Social. JUNTA DE ANDALUCÍA.\nDirección y coordinación: Dirección General de Presupuestos. Consejería de Economía, Hacienda, Fondos Europeos y Diálogo Social. 481 p: gráf.; 24 cm.\nIncluye: Proyecto de Ley del Presupuesto de la Comunidad Autónoma de Andalucía para el año 2026, p. 405-481.\n1. Presupuesto – España – Andalucía\n2. Andalucía (España) – Créditos presupuestarios y gastos\nI. Andalucía. Dirección General de Presupuestos, dir.\nII. Andalucía.Consejería de Economía, Hacienda, Fondos Europeos y Diálogo Social. Servicio de Estudios y Publicaciones, ed.\n[336.14 : 353.9] (460.35) “2026”.\nDiseño gráfico y maquetación: Albanta Creativos, sl."
+        },
+        {
+          "numero": 4,
+          "texto": "Índice\n1. EL CONTEXTO ECONÓMICO DEL PRESUPUESTO......................................................................................6\n1.1. INTRODUCCIÓN Y ORIENTACIONES DE POLÍTICA ECONÓMICA ..........................................................7\n1.2. CONTEXTO ECONÓMICO INTERNACIONAL ......................................................................................15\n1.3. CONTEXTO ECONÓMICO NACIONAL ...............................................................................................24\n1.4. LA ECONOMÍA ANDALUZA ..............................................................................................................32\n1.4.1. Oferta Productiva ..............................................................................................................................36\n1.4.2. Demanda Agregada...........................................................................................................................40\n1.4.3. Mercado de trabajo ...........................................................................................................................45\n1.4.4. Precios, costes y rentas .....................................................................................................................50\n1.4.5. Previsiones económicas de Andalucía para 2026 ...........................................................................52\n1.5. PERSPECTIVAS ECONÓMICAS PARA 2026 .......................................................................................58\n1.5.1. La Economía Internacional en 2026 .................................................................................................58\n1.5.2. La Economía Española en 2026 ........................................................................................................62\n1.5.3. La Economía Andaluza en 2026 ........................................................................................................64\n2. ORIENTACIONES GENERALES DEL PRESUPUESTO 2026 ........................................................................72\n3. EL PRESUPUESTO DE LA COMUNIDAD AUTÓNOMA DE ANDALUCÍA PARA 2026 .......................................88\n3.1. EL PRESUPUESTO DE INGRESOS DE 2026 ......................................................................................89\n3.1.1. El Presupuesto de Beneficios Fiscales para 2026 ..........................................................................101\n3.2. ANÁLISIS ECONÓMICO, FUNCIONAL, ORGÁNICO E INVERSIÓN PÚBLICA .......................................124\n3.3. CUENTA FINANCIERA 2026 Y MARCO PLURIANUAL .......................................................................139\n4. ACTUACIONES DEL PRESUPUESTO PARA 2026 ....................................................................................144\n4.1. Dinamización Económica e Industrial ..............................................................................................147\n4.2. Investigación, Desarrollo, Innovación y Digitalización ....................................................................161\n4.3. Justicia, Interior y Protección Civil ....................................................................................................172\n4.4. Educación ...........................................................................................................................................185\n4.5. Empleo y Trabajo Autónomo .............................................................................................................196"
+        },
+        {
+          "numero": 5,
+          "texto": "Índice\n4.6. Sanidad ...............................................................................................................................................208\n4.7. Conciliación, Igualdad y Familias ......................................................................................................218\n4.8. Agricultura, Ganadería, Pesca y Desarrollo Rural .............................................................................239\n4.9. Desarrollo Sostenible .........................................................................................................................247\n4.10. Agua y Litoral ....................................................................................................................................259\n4.11. Infraestructuras de Transportes ......................................................................................................265\n4.12. Vivienda, Urbanismo y Ordenación del Territorio ..........................................................................275\n4.13. Deporte .............................................................................................................................................282\n4.14. Cultura ..............................................................................................................................................287\n4.15. Cooperación y Financiación de las Corporaciones Locales ...........................................................298\n4.16. Administración Financiera y Tributaria...........................................................................................304\n4.17. Administración y Dirección de la Junta de Andalucía y sus Instituciones ....................................317\n4.18. Deuda Pública ..................................................................................................................................325\n5. SOCIEDADES MERCANTILES DE PARTICIPACIÓN MAYORITARIA, FUNDACIONES\nDEL SECTOR PÚBLICO ANDALUZ Y FONDOS CARENTES DE PERSONALIDAD JURÍDICA .........................326\n6. EL MARCO JURÍDICO DEL PRESUPUESTO PARA 2026 ..........................................................................342\n7. ESTRUCTURA DEL PRESUPUESTO DE LA COMUNIDAD AUTÓNOMA DE ANDALUCÍA ..............................356\n8. PROYECTO DE LEY DEL PRESUPUESTO DE LA COMUNIDAD\nAUTÓNOMA DE ANDALUCÍA PARA EL AÑO 2026 ...................................................................................405"
+        }
+      ]
+    }
+  },
+  {
+    "comunidad_autonoma": "Comunidad de Castilla y León",
+    "anio_fiscal": 2026,
+    "tipo_documento": "presupuesto_narrativo | presupuesto_tabular",
+    "confianza_clasificacion": 0.95,
+    "patrones_cabecera": [],
+    "fuente": "data/raw/castillayleon.pdf",
+    "estructura": {
+      "total_paginas": 392,
+      "paginas_con_texto": 391,
+      "paginas_sin_texto": 1,
+      "paginas_sin_texto_nums": [
+        392
+      ],
+      "total_tablas": 232,
+      "paginas_con_tablas": 211,
+      "ratio_tablas": 0.54,
+      "complejidad_estimada": "tabular"
+    }
+  },
+  {
+    "comunidad_autonoma": "Comunidad de Madrid",
+    "anio_fiscal": 2026,
+    "tipo_documento": "presupuesto_narrativo | presupuesto_tabular",
+    "confianza_clasificacion": 0.95,
+    "patrones_cabecera": [],
+    "fuente": "data/raw/presupuestos_generales_2026.pdf",
+    "estructura": {
+      "total_paginas": 50,
+      "paginas_con_texto": 47,
+      "paginas_sin_texto": 3,
+      "paginas_sin_texto_nums": [
+        48,
+        49,
+        50
+      ],
+      "total_tablas": 39,
+      "paginas_con_tablas": 33,
+      "ratio_tablas": 0.66,
+      "complejidad_estimada": "tabular"
+    }
+  },
+  {
+    "comunidad_autonoma": "Comunidad de Madrid",
+    "anio_fiscal": 2026,
+    "tipo_documento": "presupuesto_tabular",
+    "confianza_clasificacion": 0.95,
+    "patrones_cabecera": [
+      "\\s*\\d{4}\\s*PRESUPUESTOS GENERALES DE LA COMUNIDAD DE MADRID \\d{4}\\s*Resumen de ingresos y gastos.*"
+    ],
+    "fuente": "data/raw/resumen_ingresos_y_gastos.pdf",
+    "estructura": {
+      "total_paginas": 3,
+      "paginas_con_texto": 3,
+      "paginas_sin_texto": 0,
+      "paginas_sin_texto_nums": [],
+      "total_tablas": 3,
+      "paginas_con_tablas": 3,
+      "ratio_tablas": 1.0,
+      "complejidad_estimada": "tabular"
+    }
+  }
+]
