@@ -1,2 +1,3 @@
 #!/bin/bash
-source venv/bin/activate && uvicorn api.server:app --reload --port 8000
+cd "$(dirname "$0")"
+venv/bin/uvicorn api.server:app --reload --port 8000

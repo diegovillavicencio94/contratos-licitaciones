@@ -1,9 +1,9 @@
 [
   {
-    "comunidad_autonoma": "Desconocida",
+    "comunidad_autonoma": "Comunidad Autónoma de Andalucía",
     "anio_fiscal": 0,
     "tipo_documento": "desconocido",
-    "confianza_clasificacion": 0.0,
+    "confianza_clasificacion": 0.5,
     "patrones_cabecera": [],
     "fuente": "data/raw/andalucia.pdf",
     "estructura": {

@@ -418,7 +418,13 @@ def vectores():
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "vectores": coleccion.count()}
+    from src.config_llm import MODEL_LLM, EMBEDDING_DIMS
+    return {
+        "status": "ok",
+        "vectores": coleccion.count(),
+        "modelo_llm": MODEL_LLM,
+        "embedding_dims": EMBEDDING_DIMS,
+    }
 
 
 # ── GET /cobertura ──────────────────────────────────────────────────────────

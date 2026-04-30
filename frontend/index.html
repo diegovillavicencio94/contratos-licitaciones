@@ -340,7 +340,7 @@ nav{position:relative;z-index:100;height:64px;display:flex;align-items:center;ju
     <div class="hp-pills" id="hpPills">
       <div class="hp-pill">💡 RAG<span class="hp-tooltip">Retrieval-Augmented Generation: el motor de búsqueda semántica</span></div>
       <div class="hp-pill">🗄️ ChromaDB<span class="hp-tooltip">Base de datos vectorial con embeddings indexados</span></div>
-      <div class="hp-pill">🧠 GPT-4o-mini<span class="hp-tooltip">Modelo de lenguaje que genera respuestas en lenguaje natural</span></div>
+      <div class="hp-pill">🧠 LLM<span class="hp-tooltip">Modelo de lenguaje que genera respuestas en lenguaje natural</span></div>
     </div>
     <button class="hp-cta" id="hpCta">Explorar la plataforma →</button>
   </div>
@@ -420,13 +420,22 @@ window.addEventListener('load',()=>setTimeout(runHpSequence,100));
 <script type="text/babel">
 const { useState, useRef, useEffect, useCallback } = React;
 
-const APPROVED = ['Andalucía','Madrid','Castilla y León','Castilla-La Mancha'];
-const PENDING = ['Cataluña','País Vasco','Galicia','Extremadura','Aragón','Asturias','Cantabria','Navarra','La Rioja','Murcia','Baleares','Canarias','Valencia','Ceuta','Melilla'];
+// Convierte nombre oficial de CCAA a nombre corto para mostrar
+function nombreCorto(nombre) {
+  return (nombre || '')
+    .replace('Comunidad Autónoma de ', '')
+    .replace('Comunidad de ', '')
+    .replace('Principado de ', '')
+    .replace('Región de ', '')
+    .replace('Comunidad Foral de ', '')
+    .replace('Islas ', '');
+}
+
 const SUGGESTIONS = [
   '¿Cuánto destina Andalucía a educación en 2026?',
   '¿Cuál es el presupuesto total de Castilla y León?',
   '¿Qué comunidad tiene mayor gasto sanitario?',
-  '¿Cómo se distribuye el gasto en Castilla-La Mancha?',
+  '¿Cómo se distribuye el gasto en Madrid?',
 ];
 
 function Spinner() {
@@ -497,8 +506,19 @@ function CiudadanoSection() {
   const [input, setInput] = useState('');
   const [typing, setTyping] = useState(false);
   const [preview, setPreview] = useState(null);
+  const [approved, setApproved] = useState([]);
+  const [pendingCount, setPendingCount] = useState(null);
   const sesionIdRef = useRef(null);
   const msgEndRef = useRef(null);
+
+  useEffect(() => {
+    fetch('/api/cobertura').then(r=>r.json()).then(d=>{
+      const indexadas = d.resumen?.comunidades_cubiertas || [];
+      setApproved(indexadas);
+      const totalCCAA = 19; // 17 CCAA + Ceuta + Melilla
+      setPendingCount(Math.max(0, totalCCAA - indexadas.length));
+    }).catch(()=>{});
+  }, []);
 
   useEffect(() => {
     msgEndRef.current?.parentElement?.scrollTo({top: msgEndRef.current.offsetTop, behavior:'smooth'});
@@ -583,12 +603,19 @@ function CiudadanoSection() {
           <div className="sidebar-card glass">
             <h3>📊 Presupuestos 2026</h3>
             <div style={{marginBottom:12}}>
-              <div className="budget-sec-lbl ap"><span>✓</span> Indexados ({APPROVED.length})</div>
-              <div className="region-pills">{APPROVED.map(r=><span key={r} className="rpill ap">{r}</span>)}</div>
+              <div className="budget-sec-lbl ap"><span>✓</span> Indexados ({approved.length})</div>
+              <div className="region-pills">
+                {approved.length > 0
+                  ? approved.map(r=><span key={r} className="rpill ap">{nombreCorto(r)}</span>)
+                  : <span style={{fontSize:'.72rem',color:'var(--text-muted)'}}>Cargando...</span>
+                }
+              </div>
             </div>
             <div>
-              <div className="budget-sec-lbl pr"><span>⏳</span> No disponibles ({PENDING.length})</div>
-              <div className="region-pills">{PENDING.map(r=><span key={r} className="rpill pr">{r}</span>)}</div>
+              <div className="budget-sec-lbl pr"><span>⏳</span> No disponibles ({pendingCount != null ? pendingCount : '…'})</div>
+              <div className="region-pills">
+                <span className="rpill pr">Más comunidades próximamente</span>
+              </div>
             </div>
           </div>
           <div className="sidebar-card glass">
@@ -751,7 +778,7 @@ function SistemaTab() {
           {[
             ['API RAG', health ? 'Operativo' : 'Cargando', health ? 'ok' : 'warn'],
             ['ChromaDB', health ? 'Operativo' : 'Cargando', health ? 'ok' : 'warn'],
-            ['GPT-4o-mini','Operativo','ok'],
+            ['GPT-4o-mini / llama3.2',health ? health.modelo_llm || 'Operativo' : 'Cargando','ok'],
             ['Pipeline','Listo','info'],
           ].map(([n,s,c])=>(
             <div key={n} className="sys-item"><span>{n}</span><span className={`sbadge ${c}`}>{s}</span></div>
@@ -895,9 +922,11 @@ function DocumentosTab() {
 function VectoresTab() {
   const [puntos, setPuntos] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [healthData, setHealthData] = useState({embedding_dims: '—', modelo_llm: '—'});
   const plotRef = useRef(null);
 
   useEffect(() => {
+    fetch('/api/health').then(r=>r.json()).then(d=>setHealthData(d)).catch(()=>{});
     fetch('/api/vectores').then(r=>r.json()).then(d=>{setPuntos(d.puntos||[]);setLoading(false);}).catch(()=>setLoading(false));
   }, []);
 
@@ -938,7 +967,7 @@ function VectoresTab() {
             <div style={{fontFamily:'Playfair Display,serif',fontSize:'.95rem',color:'var(--text-secondary)',fontStyle:'italic'}}>Espacio vectorial ChromaDB</div>
             <div style={{fontSize:'.78rem',color:'var(--text-muted)',marginTop:4}}>Sin vectores indexados aún · Ejecuta pipeline.py para indexar PDFs</div>
             <div className="v-stats">
-              {[['1536','Dimensiones','var(--blue)'],['top-6','Similitud k','var(--amber)'],['—','Vectores','#22c55e']].map(([v,l,c])=>(
+              {[['1536','Dimensiones','var(--blue)'],['top-k','Similitud','var(--amber)'],['—','Vectores','#22c55e']].map(([v,l,c])=>(
                 <div key={l} style={{textAlign:'center'}}><div className="v-stat-val" style={{color:c}}>{v}</div><div className="v-stat-lbl">{l}</div></div>
               ))}
             </div>
@@ -954,7 +983,7 @@ function VectoresTab() {
         <div ref={plotRef} style={{width:'100%',height:'100%'}}/>
       </div>
       <div className="v-stats" style={{marginTop:16}}>
-        {[[puntos.length.toLocaleString(),'Vectores','var(--blue)'],['top-6','Similitud k','var(--amber)'],['1536','Dimensiones','#22c55e']].map(([v,l,c])=>(
+        {[[puntos.length.toLocaleString(),'Vectores','var(--blue)'],['top-k','Similitud','var(--amber)'],[healthData.embedding_dims,'Dimensiones','#22c55e']].map(([v,l,c])=>(
           <div key={l} style={{textAlign:'center'}}><div className="v-stat-val" style={{color:c}}>{v}</div><div className="v-stat-lbl">{l}</div></div>
         ))}
       </div>
@@ -992,10 +1021,10 @@ function PipelineTab() {
         </div>
         <div className="rag-descs">
           {[
-            ['Fragmentación','Chunks de 500 palabras, solapamiento de 50 palabras para preservar contexto entre segmentos.'],
-            ['Embeddings','OpenAI text-embedding-3-small genera vectores de 1536 dimensiones por chunk.'],
-            ['Recuperación','Búsqueda coseno sobre ChromaDB, recuperando los top-6 chunks más similares a la pregunta.'],
-            ['Generación','GPT-4o-mini recibe contexto recuperado + pregunta y genera respuesta fundamentada en fuentes oficiales.'],
+            ['Fragmentación','Chunks semánticos de hasta 300 palabras por párrafo, con ventana deslizante como fallback para párrafos largos.'],
+            ['Embeddings','El modelo de embedding genera un vector de alta dimensión por chunk que captura su significado semántico.'],
+            ['Recuperación','Búsqueda coseno sobre ChromaDB. Re-ranking con filtrado por distancia y deduplicación Jaccard. Top-5 o top-10 según tipo de pregunta.'],
+            ['Generación','El LLM recibe el contexto recuperado + la pregunta y genera respuesta fundamentada exclusivamente en fuentes oficiales indexadas.'],
           ].map(([l,d])=>(
             <div key={l} className="rag-desc glass"><div className="rag-desc-lbl">{l}</div><p>{d}</p></div>
           ))}
@@ -1123,7 +1152,7 @@ function TecnicoTab() {
               <div style={{fontSize:'.75rem',fontWeight:600,textTransform:'uppercase',letterSpacing:'.07em',color:'var(--text-secondary)',marginBottom:10}}>Chunks recuperados</div>
               <div style={{display:'flex',flexDirection:'column',gap:8,maxHeight:220,overflowY:'auto'}}>
                 {chunks.map((c,i)=>{
-                  const sim = c.distancia != null ? Math.round((2-c.distancia)/2*100) : null;
+                  const sim = c.distancia != null ? Math.round(Math.max(0, (1 - c.distancia)) * 100) : null;
                   return (
                     <div key={i} className="chunk-card glass" style={{animationDelay:`${i*.06}s`}}>
                       <div className="chunk-header">

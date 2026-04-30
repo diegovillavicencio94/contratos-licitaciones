@@ -894,3 +894,96 @@ PDF → triage → extracción → chunking semántico → normalización → na
 ```
 Pregunta → query_analyzer → ChromaDB(n=10) → reranker(top 5) → contexto agrupado → LLM(system+historial+user) → evaluador → response
 ```
+
+---
+
+## Sesión 2026-04-30 — Diagnóstico profundo + Fixes RAG + Escalabilidad
+
+### Completado
+
+**Diagnóstico de capturas**
+- Analizadas 3 capturas de respuestas deficientes con evidencia directa en código
+- Identificados 6 problemas reales:
+  1. `andalucia.pdf` → `ccaa = "Desconocida"` en ChromaDB (llama3.2 falló en triage)
+  2. Galicia/Asturias en respuestas = misatribución de tablas comparativas internas de docs de CyL, no alucinación inventada
+  3. Keyword collision: "seguridad alimentaria" → capítulo "Seguridad" policial en vez de "Agricultura"
+  4. `NOMBRES_DOCUMENTOS` hardcodeado — no escala con nuevas comunidades
+  5. Lógica de reparación de CCAA en script externo — lugar arquitectónicamente incorrecto
+  6. Prompt de triage con ejemplos fijos que sesgan el modelo hacia comunidades conocidas
+
+**`src/enriquecedor.py`**
+- Añadido `_NEGATIVOS_KEYWORDS: dict[str, list[str]]` — anti-keywords por capítulo
+- `"Seguridad": ["alimentaria", "alimentario", "vial"]` resuelve colisión de substring
+- `_detectar_capitulo()` usa puntuación neta (positivos − negativos) en lugar de solo positivos
+- Añadidos `"alimentaria"`, `"alimentario"` a keywords de Agricultura
+
+**`src/query_analyzer.py`** (confirmados en código — ya estaban implementados)
+- `CCAA_VARIANTES` sincronizado con valores exactos del triage (`"Comunidad de Castilla y León"`, `"Comunidad Autónoma de Andalucía"`, `"Comunidad de Madrid"`)
+- `es_comparativa(pregunta)` con lista `_PALABRAS_COMPARATIVAS`
+
+**`src/reranker.py`** (confirmado — ya estaba implementado)
+- `rerank()` acepta `max_chunks` dinámico; constante renombrada a `MAX_CHUNKS_DEFAULT`
+
+**`api/server.py`** — confirmados + nuevos cambios
+- `_retrieval_con_fallback_progresivo()`: 3 pasos (filtro completo → solo capítulo → sin filtro)
+- `_obtener_ccaa_indexadas()`: lista dinámica de CCAA desde ChromaDB inyectada en system prompt
+- `max_chunks_llm` dinámico: 5 / 10 según tipo de pregunta
+- `n_retrieval` dinámico: 10 / 15 según tipo de pregunta
+- Límite de palabras dinámico: 200 / 400 según tipo de pregunta
+- Reglas 6 y 7 en system prompt: guardrail CCAA no indexadas + cross-references
+- Eliminado `NOMBRES_DOCUMENTOS` (5 entradas hardcodeadas)
+- Añadido `_NOMBRES_OVERRIDE` (1 entrada para caso genuinamente ambiguo)
+- Añadida `_nombre_documento(basename, ccaa, anio) → str`: nombre desde metadatos reales
+- `anio_fiscal` añadido al dict de chunks en `/api/chat`
+- `/api/documentos` actualizado con `chunks_por_doc_meta` para ccaa + anio por archivo
+- Variable `ccaa_detectada` y import `detectar_ccaa` sin usar → eliminados
+
+**`src/agente_triage.py`**
+- Prompt de `_clasificar_con_llm()` reescrito: sin ejemplos hardcodeados; extrae nombre del texto del documento; funciona con cualquier CCAA, municipio o entidad
+- Añadida función pública `reparar_metadatos_invalidos(coleccion, ruta_fichas, dry_run)`:
+  - Corrige `ccaa` inválidas en ChromaDB usando `_inferir_ccaa_por_nombre`
+  - Actualiza `fichas_triage.json` en el mismo paso
+  - Batches de 500, soporte dry_run
+  - Reutiliza `_inferir_ccaa_por_nombre` — sin duplicar lógica
+
+**`pipeline.py`**
+- Importado `reparar_metadatos_invalidos`
+- Añadido modo `--repair [--dry-run]` en `main()`
+
+**`scripts/`**
+- `patch_ccaa_andalucia.py` y `reparar_ccaa_desconocidas.py`: marcados deprecados
+
+### Decisiones tomadas
+- **No parches, soluciones generalizadas**: cualquier fix debe funcionar para el caso actual y futuros sin nueva intervención de código
+- **Lógica de reparación en `agente_triage.py`**: el módulo que sabe de CCAA e inferencia es el responsable natural. Scripts externos son parches; funciones del módulo correcto son arquitectura
+- **`_nombre_documento()` sobre dict hardcodeado**: cualquier PDF nuevo se nombra desde sus metadatos reales. Override mínimo solo para casos genuinamente ambiguos
+- **Prompt de triage sin ejemplos específicos**: evita sesgar modelos pequeños hacia comunidades conocidas
+- **`--repair` en `pipeline.py`**: mantenimiento del pipeline vive en el orquestador
+- **`_NEGATIVOS_KEYWORDS` como patrón extensible**: agregar colisiones = añadir entrada al dict
+
+### Flujo actualizado
+
+**Ingesta (pipeline.py):**
+```
+PDF → triage (LLM + fallback por nombre) → extracción → chunking semántico 300p → normalización → narrativización → enriquecimiento (puntuación neta) → vectorización
+```
+
+**Reparación (pipeline.py --repair):**
+```
+ChromaDB.get() → filtrar ccaa inválidas → _inferir_ccaa_por_nombre(fuente) → ChromaDB.update() en batches
+```
+
+**Query (server.py):**
+```
+Pregunta → es_comparativa() → query_analyzer → fallback progresivo(3 pasos) → rerank(5 o 10) → _nombre_documento() → LLM(CCAA dinámicas + guardrails) → evaluador → response
+```
+
+### Próximo paso
+```bash
+# Reparar Andalucía en ChromaDB (sin rebuild)
+venv/bin/python pipeline.py --repair --dry-run   # verificar
+venv/bin/python pipeline.py --repair             # aplicar
+
+# Arrancar y probar
+source venv/bin/activate && uvicorn api.server:app --reload --port 8000
+```
